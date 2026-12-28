@@ -75,95 +75,6 @@ function updateCounts() {
   $("#navQueueCount").textContent = fmtNum(loadQueue().length);
 }
 
-/* ================= 배경: 선으로 이어지는 네트워크 ================= */
-(() => {
-  const cv = $("#net"), ctx = cv.getContext("2d");
-  let W, H, nodes = [], pulses = [], mouse = { x: -999, y: -999 };
-  const DPR = Math.min(window.devicePixelRatio || 1, 2);
-  function resize() {
-    W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = Math.min(85, Math.max(34, Math.round(W * H / 22000)));
-    nodes = Array.from({ length: n }, () => ({
-      x: Math.random() * W, y: Math.random() * H,
-      vx: (Math.random() - .5) * .14, vy: (Math.random() - .5) * .14,
-      r: Math.random() * .9 + .9,
-      ph: Math.random() * 6.28,
-    }));
-    pulses = Array.from({ length: 7 }, () => spawnPulse());
-  }
-  function links() {
-    const out = [];
-    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-      const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
-      if (d < 135) out.push([a, b, d]);
-    }
-    return out;
-  }
-  function spawnPulse() {
-    const ls = links();
-    if (!ls.length) return null;
-    const [a, b] = ls[Math.floor(Math.random() * ls.length)];
-    return { a, b, t: 0, s: .0009 + Math.random() * .0016 };
-  }
-  let frame = 0;
-  function curvePoint(a, b, t) {
-    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-    const wob = Math.sin(frame * .008 + a.ph + b.ph) * Math.min(7, d * .06);
-    const nx = -dy / d, ny = dx / d;
-    const cx = (a.x + b.x) / 2 + nx * wob, cy = (a.y + b.y) / 2 + ny * wob;
-    const u = 1 - t;
-    return { x: u * u * a.x + 2 * u * t * cx + t * t * b.x, y: u * u * a.y + 2 * u * t * cy + t * t * b.y, cx, cy };
-  }
-  function tick() {
-    frame++;
-    ctx.clearRect(0, 0, W, H);
-    for (const p of nodes) {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 12) { p.x = 12; p.vx = Math.abs(p.vx); }
-      if (p.x > W - 12) { p.x = W - 12; p.vx = -Math.abs(p.vx); }
-      if (p.y < 12) { p.y = 12; p.vy = Math.abs(p.vy); }
-      if (p.y > H - 12) { p.y = H - 12; p.vy = -Math.abs(p.vy); }
-    }
-    for (const [a, b, d] of links()) {
-      const fade = 1 - d / 135;
-      ctx.strokeStyle = `rgba(23,25,28,${fade * fade * .22})`;
-      ctx.lineWidth = 1;
-      const c = curvePoint(a, b, .5);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(c.cx, c.cy, b.x, b.y); ctx.stroke();
-    }
-    // 마우스와 선 잇기
-    for (const p of nodes) {
-      const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
-      if (d < 190) {
-        const fade = 1 - d / 190;
-        ctx.strokeStyle = `rgba(23,25,28,${fade * fade * .3})`;
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-      }
-    }
-    for (let p of nodes) {
-      ctx.fillStyle = "rgba(23,25,28,.30)";
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-    }
-    pulses = pulses.map((pu) => {
-      if (!pu) return spawnPulse();
-      pu.t += pu.s;
-      if (pu.t >= 1) return spawnPulse();
-      const pt = curvePoint(pu.a, pu.b, pu.t);
-      const fade = Math.sin(Math.PI * Math.min(1, pu.t));
-      ctx.fillStyle = `rgba(23,25,28,${.08 + fade * .5})`;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.6, 0, 6.2832); ctx.fill();
-      return pu;
-    });
-    requestAnimationFrame(tick);
-  }
-  addEventListener("resize", resize);
-  addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  addEventListener("pointerleave", () => { mouse.x = -999; });
-  resize(); tick();
-})();
-
 /* ================= 뷰 전환 ================= */
 const state = { query: "", type: "all", sort: "relevance", discoverCache: null };
 function showView(name) {
@@ -171,7 +82,6 @@ function showView(name) {
     $("#view-" + v).hidden = v !== name;
   }
   $$(".topnav button").forEach((b) => b.classList.toggle("active", b.dataset.view === name || (name === "results" && b.dataset.view === "home")));
-  $("#net").style.opacity = name === "home" ? ".55" : ".3";
   scrollTo({ top: 0 });
   if (name === "archive") renderArchive();
   if (name === "queue") renderQueue();

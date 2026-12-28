@@ -8,9 +8,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="net" aria-hidden="true"></canvas>
-<div class="grain" aria-hidden="true"></div>
-
 <header class="topbar">
   <button class="brand" data-view="home" type="button">
     <svg class="brand-thread" viewBox="0 0 44 24" fill="none" aria-hidden="true">
@@ -29,23 +26,10 @@
 <!-- ============ HOME / DISCOVER ============ -->
 <main id="view-home" class="view">
   <section class="hero">
-    <svg class="hero-thread" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true">
-      <path class="thread-base" d="M-10 78 C 120 30, 220 104, 340 58 S 560 96, 670 44 S 840 70, 910 58"/>
-      <path class="thread-flow" d="M-10 78 C 120 30, 220 104, 340 58 S 560 96, 670 44 S 840 70, 910 58"/>
-      <path class="thread-flow slow" d="M-10 92 C 140 48, 260 116, 380 70 S 600 108, 720 58 S 860 84, 910 72"/>
-      <path class="thread-flow slower" d="M-10 62 C 160 16, 300 90, 430 42 S 720 84, 830 30 S 890 48, 910 44"/>
-      <circle class="node-pulse" cx="470" cy="52" r="4"/>
-      <circle class="node-pulse delay" cx="180" cy="62" r="3"/>
-      <circle class="node-pulse delay2" cx="730" cy="40" r="3"/>
-    </svg>
-
-    <h1 class="wordmark" aria-label="실타래">
-      <span>실</span><span>타</span><span>래</span>
-    </h1>
     <p class="tagline">찾기만 하세요. 건강도와 중복 여부는 실타래가 읽어드립니다.</p>
 
     <form id="homeSearch" class="thread-search" role="search">
-      <svg class="search-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+      <img class="thread-start-icon" src="assets/yarn.svg" alt="" aria-hidden="true">
       <input id="homeQuery" type="search" placeholder="영화, 프로그램, 책 제목을 입력하세요" autocomplete="off" aria-label="검색어">
       <button class="pill-clear" id="homeClear" type="button" hidden aria-label="지우기">×</button>
       <button class="thread-go" type="submit" aria-label="검색">
@@ -72,7 +56,7 @@
   </section>
 
   <footer class="foot">
-    <span>실타래</span><i></i><span>공공 아카이브(Internet Archive) 토렌트 탐색 프로토타입</span><i></i><span>내 파일은 이 브라우저를 떠나지 않습니다</span>
+    <span>실타래</span><i></i><span>공공 아카이브(Internet Archive) 토렌트 탐색 프로토타입</span><i></i><span>내 파일은 이 브라우저를 떠나지 않습니다</span><i></i><span>실뭉치 아이콘 · <a href="https://game-icons.net/1x1/delapouite/yarn.html" target="_blank" rel="noopener">Delapouite</a> (CC BY 3.0)</span>
   </footer>
 </main>
 
