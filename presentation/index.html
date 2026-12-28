@@ -28,15 +28,18 @@ h1{font-size:clamp(44px,7.2vw,92px);line-height:1.08;letter-spacing:-.045em;marg
 h1 .thin{color:var(--ink2)}
 h2{font-size:clamp(34px,4.6vw,58px);line-height:1.16;letter-spacing:-.038em;margin:0 0 18px;font-weight:800}
 .lead{font-size:clamp(17px,2vw,24px);line-height:1.65;color:var(--ink2);margin:0;max-width:900px;font-weight:520}
-.wiggle{display:block;width:230px;height:14px;margin:26px 0 0;stroke:var(--ink2);stroke-width:1.7;fill:none;
-  stroke-linecap:round;stroke-dasharray:6 4;animation:march-sm 3.2s linear infinite}
-@keyframes march-sm{to{stroke-dashoffset:-50}}
+.wiggle-wrap{width:230px;height:14px;margin:26px 0 0;overflow:hidden}
+.wiggle-track{display:block;width:300px;height:14px;stroke:var(--ink2);stroke-width:1.7;fill:none;
+  stroke-linecap:round;animation:wave-slide 8s linear infinite;will-change:transform}
+@keyframes wave-slide{to{transform:translateX(-44px)}}
 .thread-demo{margin-top:44px;width:min(680px,86vw)}
+.thread-demo svg{animation:bob 7s ease-in-out infinite alternate;will-change:transform}
 .thread-demo .tlabel{font-size:clamp(19px,2.6vw,28px);color:var(--ink3);text-align:center;padding-bottom:14px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(3px)}}
 .meta-row{display:flex;align-items:center;gap:14px;margin-top:auto;color:var(--ink3);font-size:14px;font-weight:650}
 .meta-row a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
-.yarn{width:120px;height:auto;animation:sway 7s ease-in-out infinite alternate}
-@keyframes sway{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(4px)}}
+.yarn{width:120px;height:auto;animation:yarn-bob 10s ease-in-out infinite alternate;will-change:transform}
+@keyframes yarn-bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
 
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
 .card{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:28px 26px;position:relative}
@@ -102,6 +105,10 @@ h2{font-size:clamp(34px,4.6vw,58px);line-height:1.16;letter-spacing:-.038em;marg
 .slide.active .rise{animation:risein .7s cubic-bezier(.2,.8,.2,1) both}
 .slide.active .rise.d1{animation-delay:.08s}.slide.active .rise.d2{animation-delay:.16s}.slide.active .rise.d3{animation-delay:.24s}
 @keyframes risein{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+/* 첫 슬라이드: 아래쪽 실뭑치만 움직이고 나머지는 정지 */
+.slide:first-of-type .rise,
+.slide:first-of-type .wiggle-track,
+.slide:first-of-type .thread-demo svg{animation:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media (max-height:760px){
   .slide{padding-top:34px}
@@ -134,7 +141,9 @@ h2{font-size:clamp(34px,4.6vw,58px);line-height:1.16;letter-spacing:-.038em;marg
   <section class="slide active">
     <p class="eyebrow rise">Thread Prototype</p>
     <h1 class="rise d1">선으로 이어지는<br><span class="thin">인터넷</span></h1>
-    <svg class="wiggle rise d2" viewBox="0 0 230 14" aria-hidden="true"><path d="M2 8 Q 13 1, 24 8 T 46 8 T 68 8 T 90 8 T 112 8 T 134 8 T 156 8 T 178 8 T 200 8 T 228 8"/></svg>
+    <div class="wiggle-wrap rise d2" aria-hidden="true">
+      <svg class="wiggle-track" viewBox="0 0 300 14"><path d="M2 8 Q 13 1, 24 8 T 46 8 T 68 8 T 90 8 T 112 8 T 134 8 T 156 8 T 178 8 T 200 8 T 222 8 T 244 8 T 266 8 T 288 8 T 300 8"/></svg>
+    </div>
     <div class="thread-demo rise d3">
       <div class="tlabel">영화, 프로그램, 책 제목을 입력하세요</div>
       <svg viewBox="0 0 640 30" preserveAspectRatio="none" style="width:100%;height:30px;overflow:visible" aria-hidden="true">
