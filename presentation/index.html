@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실타래 — 발표자료</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --paper:#FAFAF8; --ink:#17191C; --ink2:#5C6167; --ink3:#9BA0A6;
+  --line:rgba(23,25,28,.16); --line2:rgba(23,25,28,.08);
+  --font:"Pretendard Variable",Pretendard,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);background:#EDEDE9;color:var(--ink);overflow:hidden;
+  -webkit-font-smoothing:antialiased}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;background:var(--paper);
+  padding:56px 76px 84px}
+.slide.active{display:flex}
+.slide::before{content:"";position:absolute;inset:18px;border:1px solid var(--line2);pointer-events:none}
+
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:800;letter-spacing:.22em;
+  text-transform:uppercase;color:var(--ink2);margin:0 0 26px}
+.eyebrow::before{content:"";width:36px;height:1px;background:var(--ink)}
+h1{font-size:clamp(44px,7.2vw,92px);line-height:1.08;letter-spacing:-.045em;margin:0;font-weight:850}
+h1 .thin{color:var(--ink2)}
+h2{font-size:clamp(34px,4.6vw,58px);line-height:1.16;letter-spacing:-.038em;margin:0 0 18px;font-weight:800}
+.lead{font-size:clamp(17px,2vw,24px);line-height:1.65;color:var(--ink2);margin:0;max-width:900px;font-weight:520}
+.wiggle{display:block;width:230px;height:14px;margin:26px 0 0;stroke:var(--ink2);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-dasharray:6 4;animation:march-sm 3.2s linear infinite}
+@keyframes march-sm{to{stroke-dashoffset:-50}}
+.thread-demo{margin-top:44px;width:min(680px,86vw)}
+.thread-demo .tlabel{font-size:clamp(19px,2.6vw,28px);color:var(--ink3);text-align:center;padding-bottom:14px}
+.meta-row{display:flex;align-items:center;gap:14px;margin-top:auto;color:var(--ink3);font-size:14px;font-weight:650}
+.meta-row a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.yarn{width:120px;height:auto;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-3deg) translateY(0)}to{transform:rotate(3deg) translateY(4px)}}
+
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.card{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:28px 26px;position:relative}
+.card::before{content:"";position:absolute;top:0;left:24px;right:24px;height:2px;background:var(--ink);opacity:.85}
+.card .no{font-size:13px;font-weight:800;letter-spacing:.18em;color:var(--ink3)}
+.card h3{font-size:23px;letter-spacing:-.025em;margin:12px 0 10px;line-height:1.35}
+.card p{color:var(--ink2);font-size:15.5px;line-height:1.7;margin:0}
+.card .stat{font-size:34px;font-weight:850;letter-spacing:-.04em;margin:14px 0 2px}
+
+.rows{margin-top:30px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:280px 1fr auto;gap:26px;align-items:center;
+  padding:20px 4px;border-bottom:1px solid var(--line2)}
+.row strong{font-size:19px;letter-spacing:-.02em}
+.row span{color:var(--ink2);font-size:15.5px;line-height:1.6}
+.row em{font-style:normal;font-size:12px;font-weight:800;padding:6px 12px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;white-space:nowrap}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:52px;position:relative}
+.flow::before{content:"";position:absolute;left:12%;right:12%;top:31px;height:1px;background:var(--line)}
+.step{text-align:center;padding:0 14px;position:relative}
+.step .dot{width:62px;height:62px;margin:0 auto;border-radius:50%;background:var(--paper);
+  border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:850;position:relative;z-index:1}
+.step h3{font-size:20px;margin:20px 0 8px;letter-spacing:-.02em}
+.step p{color:var(--ink2);font-size:14.5px;line-height:1.65;margin:0}
+
+.shot-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:44px;align-items:center;margin-top:26px;flex:1;min-height:0}
+.shot-wrap>*{min-width:0}
+.shot-wrap img{display:block;width:100%!important;height:auto;max-height:100%;object-fit:contain;border-radius:16px;
+  border:1px solid var(--line);box-shadow:0 24px 60px rgba(23,25,28,.14)}
+.feat-list{display:flex;flex-direction:column;gap:18px}
+.feat{display:flex;gap:16px}
+.feat .fdot{width:11px;height:11px;border-radius:50%;background:var(--ink);margin-top:8px;flex:none}
+.feat h3{margin:0 0 5px;font-size:19px;letter-spacing:-.02em}
+.feat p{margin:0;color:var(--ink2);font-size:15px;line-height:1.65}
+
+.arch{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;align-items:stretch;margin-top:40px}
+.box{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:28px 24px}
+.box h3{margin:0 0 10px;font-size:21px;letter-spacing:-.02em}
+.box p{margin:0;color:var(--ink2);font-size:14.5px;line-height:1.7}
+.box ul{margin:10px 0 0;padding-left:17px;color:var(--ink2);font-size:14px;line-height:1.75}
+.arrow{display:flex;align-items:center;justify-content:center}
+.arrow svg{width:30px;height:18px;stroke:var(--ink2);stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link-big{display:inline-block;align-self:flex-start;margin-top:18px;font-size:clamp(19px,2.4vw,27px);font-weight:750;color:var(--ink);
+  text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:3px;word-break:break-all}
+.cmd{margin-top:26px;background:var(--ink);color:#F2F2EF;border-radius:14px;padding:20px 24px;
+  font-family:ui-monospace,Consolas,monospace;font-size:15px;line-height:1.8;width:fit-content;max-width:100%}
+.next{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.next span{padding:10px 17px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:650;color:var(--ink2)}
+
+/* nav */
+.progress{position:absolute;left:0;bottom:0;height:3px;background:var(--ink);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.controls{position:absolute;right:34px;bottom:22px;display:flex;align-items:center;gap:10px;z-index:5}
+.controls button{width:42px;height:42px;border-radius:50%;background:#fff;border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;transition:.25s}
+.controls button:hover{background:var(--ink)}
+.controls button svg{width:17px;height:17px;stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.controls button:hover svg{stroke:#fff}
+.counter{position:absolute;left:38px;bottom:30px;font-size:13px;font-weight:700;color:var(--ink3);letter-spacing:.14em;z-index:5}
+.dots{position:absolute;left:50%;bottom:31px;transform:translateX(-50%);display:flex;gap:7px;z-index:5}
+.dots button{width:7px;height:7px;border-radius:50%;background:var(--line);padding:0}
+.dots button.active{background:var(--ink);transform:scale(1.25)}
+.slide.active .rise{animation:risein .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.active .rise.d1{animation-delay:.08s}.slide.active .rise.d2{animation-delay:.16s}.slide.active .rise.d3{animation-delay:.24s}
+@keyframes risein{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (max-height:760px){
+  .slide{padding-top:34px}
+  h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}
+  .feat-list{gap:11px}
+  .feat p{font-size:13.5px;line-height:1.55}
+  .shot-wrap{margin-top:14px}
+}
+@media (max-width:640px){
+  .slide{padding:38px 30px 76px}
+  .cards,.flow{grid-template-columns:1fr}
+  .flow::before{display:none}
+  .shot-wrap{grid-template-columns:1fr}
+  .arch{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);padding:6px 0}
+  .row{grid-template-columns:1fr}
+}
+@media print{
+  body{overflow:visible;background:#fff}
+  .deck{height:auto}
+  .slide{position:relative;display:flex!important;height:100vh;page-break-after:always}
+  .controls,.dots,.counter,.progress{display:none}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1 표지 -->
+  <section class="slide active">
+    <p class="eyebrow rise">Thread Prototype</p>
+    <h1 class="rise d1">선으로 이어지는<br><span class="thin">인터넷</span></h1>
+    <svg class="wiggle rise d2" viewBox="0 0 230 14" aria-hidden="true"><path d="M2 8 Q 13 1, 24 8 T 46 8 T 68 8 T 90 8 T 112 8 T 134 8 T 156 8 T 178 8 T 200 8 T 228 8"/></svg>
+    <div class="thread-demo rise d3">
+      <div class="tlabel">영화, 프로그램, 책 제목을 입력하세요</div>
+      <svg viewBox="0 0 640 30" preserveAspectRatio="none" style="width:100%;height:30px;overflow:visible" aria-hidden="true">
+        <circle cx="6" cy="15" r="4" fill="#17191C"/>
+        <path d="M6 15 C 120 2, 220 27, 330 13 C 440 2, 540 24, 634 15" fill="none" stroke="#17191C" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="634" cy="15" r="4" fill="#17191C"/>
+      </svg>
+    </div>
+    <div class="meta-row">
+      <img class="yarn" src="../public/assets/yarn.svg" alt="실뭉치 아이콘">
+      <span>토렌트 탐색 프로토타입</span><span>·</span>
+      <a href="https://github.com/iceblue03/torrent-line" target="_blank" rel="noopener">github.com/iceblue03/torrent-line</a>
+    </div>
+  </section>
+
+  <!-- 2 불편함 -->
+  <section class="slide">
+    <p class="eyebrow">01 — 찾은 불편함</p>
+    <h2>자료를 모으는 사람은<br>찾기부터 막힙니다</h2>
+    <div class="cards">
+      <div class="card rise"><div class="no">SEARCH</div><h3>흩어진 검색</h3>
+        <p>원하는 자료를 찾기 위해 여러 사이트를 오가며 제목·자막·화질을 일일이 비교해야 합니다.</p></div>
+      <div class="card rise d1"><div class="no">TRUST</div><h3>알 수 없는 결과</h3>
+        <p>가짜 토렌트가 전체의 약 1/3이라는 연구 결과가 있습니다. 받기 전에는 무엇이 진짜일지 알 수 없습니다.</p>
+        <div class="stat">≈ 1/3</div><p>가짜 토렌트 비율 (IMDEA 연구)</p></div>
+      <div class="card rise d2"><div class="no">DUPLICATE</div><h3>중복 다운로드</h3>
+        <p>이미 아카이브에 있는 자료를 또 받는 낭비가 생깁니다. 확인은 이미 받은 뒤에야 이뤄집니다.</p></div>
+    </div>
+    <div class="meta-row"><span>누가 · 어떤 상황에서 · 무엇 때문에 불편한가 — 토렌트 아카이브 수집자, 탐색 순간, 검증 수단의 부재</span></div>
+  </section>
+
+  <!-- 3 현재 방법 -->
+  <section class="slide">
+    <p class="eyebrow">02 — 현재 방법과 남는 불편</p>
+    <h2>도구는 완성돼 있지만<br>하나로 이어져 있지 않습니다</h2>
+    <div class="rows">
+      <div class="row rise"><strong>qBittorrent</strong><span>클라이언트 자체는 표준. 검색·검증·정리는 여전히 사용자의 몫</span><em>준비됨</em></div>
+      <div class="row rise d1"><strong>Prowlarr · Sonarr · Radarr</strong><span>통합검색과 자동화는 강력하지만 Docker와 설정 장벽이 높음</span><em>전문가용</em></div>
+      <div class="row rise d2"><strong>FileBot · tinyMediaManager</strong><span>받은 뒤의 정리에는 강하지만, 받기 전 중복·완전성 확인은 없음</span><em>사후 처리</em></div>
+      <div class="row rise d3"><strong>브라우저에서 직접 검색</strong><span>사이트마다 형식이 제각각, 결과의 신뢰도를 읽을 기준이 없음</span><em>수작업</em></div>
+    </div>
+  </section>
+
+  <!-- 4 바꾼 한 가지 -->
+  <section class="slide">
+    <p class="eyebrow">03 — 내가 바꾼 한 가지</p>
+    <h2>검색부터 전송까지,<br>한 줄로 이었습니다</h2>
+    <div class="flow">
+      <div class="step rise"><div class="dot">1</div><h3>검색</h3><p>제목 하나로 영화·소프트웨어·책을 횡단 검색합니다.</p></div>
+      <div class="step rise d1"><div class="dot">2</div><h3>읽기</h3><p>신뢰도와 “이미 있음” 표시로 받기 전에 판단합니다.</p></div>
+      <div class="step rise d2"><div class="dot">3</div><h3>확인</h3><p>상세에서 파일 목록·크기와 magnet을 미리 봅니다.</p></div>
+      <div class="step rise d3"><div class="dot">4</div><h3>전송</h3><p>클릭 한 번으로 qBittorrent에 바로 보냅니다.</p></div>
+    </div>
+    <div class="meta-row"><span>복잡한 개념(시드·트래커·코덱)은 실 아래에 숨기고, 판단에 필요한 것만 위에 남겼습니다.</span></div>
+  </section>
+
+  <!-- 5 화면 -->
+  <section class="slide">
+    <p class="eyebrow">04 — 화면</p>
+    <h2 style="margin-bottom:4px">실제 작동 화면</h2>
+    <div class="shot-wrap">
+      <img src="app-home.png" alt="실타래 홈 화면 — 실 검색줄과 디스커버">
+      <div class="feat-list">
+        <div class="feat rise"><span class="fdot"></span><div><h3>꿈틀거리는 실 검색줄</h3><p>포커스와 타이핑에 출렁이는 실 한 줄이 검색창입니다.</p></div></div>
+        <div class="feat rise d1"><span class="fdot"></span><div><h3>디스커버</h3><p>강조 카드 1장과 설명이 붙은 목록으로 첫 화면에서 시작합니다.</p></div></div>
+        <div class="feat rise d2"><span class="fdot"></span><div><h3>상세 · magnet · 전송</h3><p>파일 목록 확인부터 qBittorrent 전송까지 한곳에서.</p></div></div>
+        <div class="feat rise d3"><span class="fdot"></span><div><h3>내 아카이브</h3><p>폴더를 한 번 등록하면 중복 표시가 검색 결과에 붙습니다.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 구조 -->
+  <section class="slide">
+    <p class="eyebrow">05 — 구조</p>
+    <h2>표준 라이브러리만으로<br>실제 동작합니다</h2>
+    <div class="arch">
+      <div class="box rise"><h3>브라우저 UI</h3><p>단일 화면 앱</p><ul><li>실 검색줄 · 디스커버 · 결과</li><li>내 아카이브 스캔 (브라우저 내부)</li><li>대기열 · qBittorrent 설정</li></ul></div>
+      <div class="arrow rise d1"><svg viewBox="0 0 30 18"><path d="M2 9h24M20 2l7 7-7 7"/></svg></div>
+      <div class="box rise d1"><h3>로컬 서버</h3><p>Python 표준 라이브러리</p><ul><li>Internet Archive API 프록시</li><li>.torrent 파싱 → infohash 계산</li><li>qBittorrent Web API 중계</li></ul></div>
+      <div class="arrow rise d2"><svg viewBox="0 0 30 18"><path d="M2 9h24M20 2l7 7-7 7"/></svg></div>
+      <div class="box rise d2"><h3>로컬 클라이언트</h3><p>사용자 PC의 qBittorrent</p><ul><li>Web UI 연결 테스트</li><li>magnet 직접 전송</li><li>설정은 브라우저에만 저장</li></ul></div>
+    </div>
+    <div class="meta-row"><span>설치 dependencies 없음 — clone 후 서버 실행 한 번으로 끝납니다.</span></div>
+  </section>
+
+  <!-- 7 마무리 -->
+  <section class="slide">
+    <p class="eyebrow">06 — 결과와 다음 단계</p>
+    <h2>검색은 실 하나로,<br>판단은 그 위에서</h2>
+    <a class="link-big" href="https://github.com/iceblue03/torrent-line" target="_blank" rel="noopener">github.com/iceblue03/torrent-line</a>
+    <div class="cmd">git clone https://github.com/iceblue03/torrent-line.git<br>cd torrent-line &amp;&amp; python server.py<br># http://127.0.0.1:8765</div>
+    <div class="next rise">
+      <span>다음: 일반 트래커 통합검색</span>
+      <span>다음: 시리즈 완성도·누락 회차 관리</span>
+      <span>다음: 다운로드 전 위험도·자막 존재 확인</span>
+    </div>
+    <div class="meta-row"><span>감사합니다 — 질문은 리포지토리 이슈로 남겨주세요.</span></div>
+  </section>
+
+</div>
+
+<div class="counter" id="counter">01 / 07</div>
+<div class="dots" id="dots"></div>
+<div class="controls">
+  <button id="prev" type="button" aria-label="이전 슬라이드"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="next" type="button" aria-label="다음 슬라이드"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
+<div class="progress" id="progress"></div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const dotsBox = document.getElementById("dots");
+let cur = 0;
+slides.forEach((_, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", (i + 1) + "번 슬라이드");
+  b.addEventListener("click", () => go(i));
+  dotsBox.appendChild(b);
+});
+const dots = [...dotsBox.children];
+function go(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+  dots.forEach((d, j) => d.classList.toggle("active", j === cur));
+  document.getElementById("counter").textContent =
+    String(cur + 1).padStart(2, "0") + " / " + String(slides.length).padStart(2, "0");
+  document.getElementById("progress").style.width = ((cur + 1) / slides.length * 100) + "%";
+}
+document.getElementById("prev").addEventListener("click", () => go(cur - 1));
+document.getElementById("next").addEventListener("click", () => go(cur + 1));
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(cur + 1); }
+  if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+  if (e.key === "Home") go(0);
+  if (e.key === "End") go(slides.length - 1);
+});
+const q = new URLSearchParams(location.search).get("s");
+go(q ? Math.min(slides.length - 1, Math.max(0, parseInt(q, 10) - 1)) : 0);
+</script>
+</body>
+</html>
