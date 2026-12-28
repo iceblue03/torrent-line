@@ -1,4 +1,15 @@
 "use strict";
+window.COVER_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<rect width="400" height="260" fill="#ECECEA"/>
+<g fill="none" stroke="#17191C" stroke-linecap="round">
+<path d="M-10 150 C 90 90, 170 190, 260 120 S 370 100, 410 130" stroke-width="2" opacity=".55"/>
+<path d="M-10 170 C 100 115, 190 205, 285 140 S 380 120, 410 145" stroke-width="1.4" opacity=".3"/>
+<path d="M-10 132 C 80 78, 150 172, 235 104 S 360 84, 410 112" stroke-width="1.2" opacity=".22"/>
+</g>
+<g fill="#17191C"><circle cx="52" cy="140" r="4"/><circle cx="200" cy="150" r="3" opacity=".6"/><circle cx="348" cy="122" r="4"/></g>
+</svg>`);
+const COVER_ERR = `onerror="this.onerror=null;this.src=window.COVER_FALLBACK"`;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -231,7 +242,7 @@ async function doSearch() {
     list.innerHTML = data.docs.map((d, i) => {
       const hit = archiveMatch(d);
       return `<article class="result-item" style="animation-delay:${(i * 45)}ms">
-        <div class="result-thumb"><img loading="lazy" src="${esc(d.cover)}" alt="" onerror="this.style.visibility='hidden'"></div>
+        <div class="result-thumb"><img loading="lazy" src="${esc(d.cover)}" alt="" ${COVER_ERR}></div>
         <div class="result-body">
           <div class="result-src">archive.org <span class="type-tag">${esc(TYPE_LABEL[d.mediatype] || d.mediatype || "자료")}</span></div>
           <h3 class="result-title" data-open="${esc(d.id)}" tabindex="0">${esc(d.title)}</h3>
@@ -295,7 +306,7 @@ async function openDetail(id, seedDoc) {
   const hit = archiveMatch(item);
   const torrentUrl = item.torrent || `https://archive.org/download/${id}/${id}_archive.torrent`;
   body.innerHTML = `
-    <img class="d-cover" src="${esc(item.cover || `https://archive.org/services/img/${id}`)}" alt="" onerror="this.remove()">
+    <img class="d-cover" src="${esc(item.cover || `https://archive.org/services/img/${id}`)}" alt="" ${COVER_ERR}>
     <h2 class="d-title">${esc(item.title)}</h2>
     <p class="d-sub">${esc(TYPE_LABEL[item.mediatype] || item.mediatype || "")} · archive.org/${esc(id)}</p>
     ${item.description ? `<p class="d-desc">${esc(item.description)}</p>` : ""}
@@ -388,7 +399,7 @@ async function loadDiscover() {
         <div class="disc-group-head"><h3>${esc(title)}</h3><p class="disc-desc">${esc(desc)}</p></div>
         ${squiggle}
         <button class="disc-featured" type="button" data-open="${esc(feat.id)}">
-          <img loading="lazy" src="${esc(feat.cover)}" alt="" onerror="this.style.visibility='hidden'">
+          <img loading="lazy" src="${esc(feat.cover)}" alt="" ${COVER_ERR}>
           <div class="feat-body">
             <span class="feat-tag">이번 선</span>
             <div class="feat-title">${esc(feat.title)}</div>
@@ -398,7 +409,7 @@ async function loadDiscover() {
         </button>
         <div class="disc-grid">${rest.map((d) => `
           <button class="disc-card" type="button" data-open="${esc(d.id)}">
-            <img loading="lazy" src="${esc(d.cover)}" alt="" onerror="this.style.visibility='hidden'">
+            <img loading="lazy" src="${esc(d.cover)}" alt="" ${COVER_ERR}>
             <div class="dc-meta"><div class="dc-title">${esc(d.title)}</div>
             ${d.description ? `<p class="dc-desc">${esc(d.description)}</p>` : ""}
             <div class="dc-sub">${esc(d.year || "")} · 다운로드 ${fmtNum(d.downloads)} · 신뢰도 ${d.trust}</div></div>
@@ -496,7 +507,7 @@ function renderQueue() {
   $("#queueEmpty").hidden = q.length > 0;
   list.innerHTML = q.map((item, idx) => `
     <li class="queue-item">
-      ${item.cover ? `<img class="q-thumb" src="${esc(item.cover)}" alt="" onerror="this.remove()">` : ""}
+      ${item.cover ? `<img class="q-thumb" src="${esc(item.cover)}" alt="" ${COVER_ERR}>` : ""}
       <div class="q-body">
         <div class="q-title">${esc(item.title)}</div>
         <div class="q-sub">${esc(item.status)}${item.magnet ? " · magnet" : " · .torrent"}</div>

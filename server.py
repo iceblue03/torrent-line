@@ -229,11 +229,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(ia_search(q, mt, sort))
             if u.path == "/api/discover":
                 out = {}
-                movies = ia_search("", "movies", "downloads desc", rows=24)["docs"]
                 junk = re.compile(r"\b(tosec|dat pack|test file)\b|^\s*(graphics|untitled)\s*$", re.I)
-                out["movies"] = [d for d in movies if not junk.search(d["title"])][:9]
-                out["software"] = ia_search("", "software", "downloads desc", rows=9)["docs"]
-                out["texts"] = ia_search("", "texts", "downloads desc", rows=9)["docs"]
+                scary = re.compile(
+                    r"\b(horror|zombie|demon|devil|blood|nightmare|frankenstein|dracula|mummy|"
+                    r"werewolf|vampire|skull|skeleton|possessed|exorcism|corpse|murder|killer)\b|"
+                    r"공포|좀비|드라큘라|프랑켄슈타인|흡혈귀|유령|악마|살인", re.I)
+                def curated(pool, n=9):
+                    picked = []
+                    for d in pool:
+                        text = d["title"] + " " + d.get("description", "")
+                        if junk.search(d["title"]) or scary.search(text):
+                            continue
+                        picked.append(d)
+                        if len(picked) >= n:
+                            break
+                    return picked
+                out["movies"] = curated(ia_search("", "movies", "downloads desc", rows=40)["docs"])
+                out["software"] = curated(ia_search("", "software", "downloads desc", rows=20)["docs"])
+                out["texts"] = curated(ia_search("", "texts", "downloads desc", rows=20)["docs"])
                 return self.send_json(out)
             if u.path == "/api/item":
                 ident = (qs.get("id", [""])[0] or "").strip()
