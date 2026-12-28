@@ -28,7 +28,134 @@ function toast(msg, ms = 3200) {
   clearTimeout(toast._h);
   toast._h = setTimeout(() => { t.hidden = true; }, ms);
 }
+/* 정적 호스팅(GitHub Pages) 모드: 서버 없이 IA API를 직접 호출 */
+const STATIC_MODE = location.hostname.endsWith("github.io") || new URLSearchParams(location.search).has("static");
+const LOCAL_SERVER = "http://127.0.0.1:8765";
+const cleanText = (s = "") => String(s).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+function trustScore(n) {
+  n = Number(n || 0);
+  return Math.max(5, Math.min(99, Math.round(18 + 62 * (Math.log10(n + 10) - 1) / 3.5)));
+}
+async function iaJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`원본 서버 응답 오류 (${r.status})`);
+  return r.json();
+}
+async function iaSearch(q, mediatype = "", sort = "", rows = 24) {
+  q = (q || "").trim() || "*:*";
+  if (q.includes(" ") && !q.includes('"') && q !== "*:*") q = `"${q}"`;
+  if (mediatype) q = `${q} AND mediatype:${mediatype}`;
+  const p = new URLSearchParams();
+  p.set("q", q);
+  for (const f of ["identifier", "title", "mediatype", "downloads", "date", "year", "description"]) p.append("fl[]", f);
+  p.set("rows", rows); p.set("page", 1); p.set("output", "json");
+  if (sort) p.append("sort[]", sort);
+  const data = await iaJson("https://archive.org/advancedsearch.php?" + p);
+  const docs = (data.response?.docs || []).map((d) => ({
+    id: d.identifier || "",
+    title: d.title || d.identifier || "",
+    mediatype: d.mediatype || "",
+    downloads: Number(d.downloads || 0),
+    date: (d.date || "").slice(0, 10),
+    year: String(d.year || (d.date || "").slice(0, 4)),
+    description: cleanText(d.description || "").slice(0, 240),
+    cover: d.identifier ? `https://archive.org/services/img/${d.identifier}` : "",
+    trust: trustScore(d.downloads),
+    torrent: `https://archive.org/download/${d.identifier}/${d.identifier}_archive.torrent`,
+  }));
+  return { count: data.response?.numFound || 0, docs };
+}
+const SORT_MAP = { relevance: "", downloads: "downloads desc", date: "date desc", title: "title asc" };
+const JUNK_RE = /\b(tosec|dat pack|test file)\b|^\s*(graphics|untitled)\s*$/i;
+const SCARY_RE = /\b(horror|zombie|demon|devil|blood|nightmare|frankenstein|dracula|mummy|werewolf|vampire|skull|skeleton|possessed|exorcism|corpse|murder|killer)\b|공포|좀비|드라큘라|프랑켄슈타인|흡혈귀|유령|악마|살인/i;
+function curated(pool, n = 9) {
+  const picked = [];
+  for (const d of pool) {
+    if (JUNK_RE.test(d.title) || SCARY_RE.test(d.title + " " + (d.description || ""))) continue;
+    picked.push(d);
+    if (picked.length >= n) break;
+  }
+  return picked;
+}
+async function iaItem(id) {
+  if (!/^[A-Za-z0-9._-]+$/.test(id)) throw new Error("유효하지 않은 항목 ID입니다.");
+  const meta = await iaJson(`https://archive.org/metadata/${id}`);
+  const md = meta.metadata || {};
+  const files = (meta.files || []).map((f) => ({ name: f.name || "", size: Number(f.size || 0), format: f.format || "" }))
+    .sort((a, b) => b.size - a.size);
+  const torrentName = files.find((f) => f.name.endsWith(".torrent"))?.name;
+  return {
+    id,
+    title: md.title || id,
+    description: cleanText(md.description || "").slice(0, 600),
+    mediatype: md.mediatype || "",
+    date: (md.date || "").slice(0, 10),
+    year: String(md.year || (md.date || "").slice(0, 4)),
+    creator: Array.isArray(md.creator) ? md.creator.join(", ") : (md.creator || ""),
+    downloads: Number(md.downloads || 0),
+    cover: `https://archive.org/services/img/${id}`,
+    torrent: `https://archive.org/download/${id}/${torrentName || `${id}_archive.torrent`}`,
+    files: files.slice(0, 120),
+    file_count: files.length,
+    total_size: files.reduce((s, f) => s + f.size, 0),
+  };
+}
+function parseMagnetClient(uri) {
+  const out = { ok: false, raw: uri, name: "", hash: "", trackers: [] };
+  const m = String(uri || "").match(/xt=urn:btih:([^&\s]+)/);
+  if (!String(uri || "").startsWith("magnet:?")) { out.error = "magnet 링크가 아닙니다. magnet:?xt=urn:btih:... 형식인지 확인하세요."; return out; }
+  if (!m) { out.error = "infohash(xt=urn:btih:)가 없습니다."; return out; }
+  const q = new URLSearchParams(String(uri).split("?")[1] || "");
+  out.ok = true;
+  out.hash = decodeURIComponent(m[1]).toLowerCase();
+  out.name = q.get("dn") || "";
+  out.trackers = q.getAll("tr").map((t) => decodeURIComponent(t));
+  out.summary = `이름 '${out.name || "(이름 없음)"}' · 트래커 ${out.trackers.length}개`;
+  return out;
+}
+async function localServerApi(path, opts) {
+  const r = await fetch(LOCAL_SERVER + path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `로컬 서버 오류 (${r.status})`);
+  return data;
+}
+async function staticApi(path, opts) {
+  let u;
+  try { u = new URL(path, location.href); } catch { return undefined; }
+  const p = u.pathname;
+  if (p.endsWith("/api/search")) {
+    const type = u.searchParams.get("type") || "all";
+    return iaSearch(u.searchParams.get("q") || "", type === "all" ? "" : type, SORT_MAP[u.searchParams.get("sort") || "relevance"] || "");
+  }
+  if (p.endsWith("/api/discover")) {
+    const [m, s, t] = await Promise.all([
+      iaSearch("", "movies", "downloads desc", 40),
+      iaSearch("", "software", "downloads desc", 20),
+      iaSearch("", "texts", "downloads desc", 20),
+    ]);
+    return { movies: curated(m.docs), software: curated(s.docs), texts: curated(t.docs) };
+  }
+  if (p.endsWith("/api/item")) return iaItem(u.searchParams.get("id") || "");
+  if (p.endsWith("/api/magnet-for")) {
+    try { return await localServerApi(path); }
+    catch { throw new Error("정적 페이지에서는 magnet을 만들 수 없습니다. 토렌트 파일을 직접 받거나 로컬 서버(python server.py)를 실행하세요."); }
+  }
+  if (p.endsWith("/api/magnet")) {
+    const parsed = parseMagnetClient(u.searchParams.get("uri") || "");
+    if (!parsed.ok) throw new Error(parsed.error || "magnet 링크를 읽지 못했습니다.");
+    return parsed;
+  }
+  if (p.includes("/api/qbit/")) {
+    try { return await localServerApi(path, opts); }
+    catch (e) { throw new Error(`qBittorrent 전송은 로컬 서버가 필요합니다. python server.py를 실행한 뒤 이 페이지를 http://127.0.0.1:8765 로 여세요. (${e.message})`); }
+  }
+  return undefined;
+}
 async function api(path, opts) {
+  if (STATIC_MODE) {
+    const r = await staticApi(path, opts);
+    if (r !== undefined) return r;
+  }
   const r = await fetch(path, opts);
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || `요청 실패 (${r.status})`);
