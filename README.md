@@ -5,7 +5,7 @@
 ## 실행
 
 ```powershell
-cd C:\Users\andre\Projects\torrent-line
+cd torrent-line
 python server.py
 ```
 
