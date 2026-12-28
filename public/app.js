@@ -114,13 +114,16 @@ $("#homeSearch").addEventListener("submit", (e) => { e.preventDefault(); startSe
     }
     return d;
   }
+  let frame = 0;
   (function tick() {
-    phase += speed;
-    speed += (.018 - speed) * .02;
-    amp += (target - amp) * .055;
+    requestAnimationFrame(tick);
+    if (!document.hidden && $("#view-home").hidden) return;
+    if (document.hidden || ++frame % 2) return;
+    phase += speed * 2;
+    speed += (.018 - speed) * .04;
+    amp += (target - amp) * .11;
     path.setAttribute("d", wave(0, 1));
     echo.setAttribute("d", wave(.9, .55));
-    requestAnimationFrame(tick);
   })();
 })();
 

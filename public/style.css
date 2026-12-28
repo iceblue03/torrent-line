@@ -94,11 +94,6 @@ input,select{font:inherit;color:inherit}
 .thread-go svg{width:19px;height:19px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .thread-go:hover{transform:scale(1.1) rotate(-4deg)}
 .thread-search:focus-within #threadPath{stroke-width:2.6}
-.scroll-hint{margin:34px 0 0;width:1px;height:44px;background:linear-gradient(180deg,var(--ink3),transparent);
-  position:relative;overflow:visible}
-.scroll-hint span{position:absolute;left:50%;top:0;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;
-  background:var(--ink2);animation:drip 2.2s ease-in-out infinite}
-@keyframes drip{0%{transform:translateY(0);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateY(38px);opacity:0}}
 .hero-actions{margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .magnet-strip.in-queue{max-width:none;margin:30px 0 0}
 
