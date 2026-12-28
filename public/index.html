@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실타래 — 선으로 이어지는 인터넷</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="brand" data-view="home" type="button">
+    <svg class="brand-thread" viewBox="0 0 44 24" fill="none" aria-hidden="true">
+      <path class="draw-slow" d="M2 18 C 10 4, 18 24, 24 10 S 38 6, 42 12"/>
+      <circle cx="2" cy="18" r="2.2"/><circle cx="42" cy="12" r="2.2"/>
+    </svg>
+    <span>실타래</span>
+  </button>
+  <nav class="topnav" aria-label="주요 메뉴">
+    <button type="button" data-view="home" class="active">탐색</button>
+    <button type="button" data-view="archive">내 아카이브 <em id="navArchiveCount">0</em></button>
+    <button type="button" data-view="queue">대기열 <em id="navQueueCount">0</em></button>
+  </nav>
+</header>
+
+<!-- ============ HOME / DISCOVER ============ -->
+<main id="view-home" class="view">
+  <section class="hero">
+    <svg class="hero-thread" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true">
+      <path class="thread-base" d="M-10 78 C 120 30, 220 104, 340 58 S 560 96, 670 44 S 840 70, 910 58"/>
+      <path class="thread-flow" d="M-10 78 C 120 30, 220 104, 340 58 S 560 96, 670 44 S 840 70, 910 58"/>
+      <path class="thread-flow slow" d="M-10 92 C 140 48, 260 116, 380 70 S 600 108, 720 58 S 860 84, 910 72"/>
+      <path class="thread-flow slower" d="M-10 62 C 160 16, 300 90, 430 42 S 720 84, 830 30 S 890 48, 910 44"/>
+      <circle class="node-pulse" cx="470" cy="52" r="4"/>
+      <circle class="node-pulse delay" cx="180" cy="62" r="3"/>
+      <circle class="node-pulse delay2" cx="730" cy="40" r="3"/>
+    </svg>
+
+    <h1 class="wordmark" aria-label="실타래">
+      <span>실</span><span>타</span><span>래</span>
+    </h1>
+    <p class="tagline">찾기만 하세요. 건강도와 중복 여부는 실타래가 읽어드립니다.</p>
+
+    <form id="homeSearch" class="thread-search" role="search">
+      <svg class="search-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+      <input id="homeQuery" type="search" placeholder="영화, 프로그램, 책 제목을 입력하세요" autocomplete="off" aria-label="검색어">
+      <button class="pill-clear" id="homeClear" type="button" hidden aria-label="지우기">×</button>
+      <button class="thread-go" type="submit" aria-label="검색">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+      </button>
+      <svg id="threadSvg" viewBox="0 0 640 44" preserveAspectRatio="none" aria-hidden="true">
+        <path id="threadEcho" d=""/>
+        <path id="threadPath" d=""/>
+        <circle class="thread-node" cx="7" cy="22" r="4.5"/>
+        <circle class="thread-node" cx="633" cy="22" r="4.5"/>
+      </svg>
+    </form>
+    <p class="scroll-hint" aria-hidden="true"><span></span></p>
+  </section>
+
+  <section class="discover" id="discover">
+    <div class="section-head">
+      <span class="section-line"></span><h2>디스커버</h2><span class="section-line grow"></span>
+      <p>Internet Archive에서 지금 많이 이어지는 것들</p>
+    </div>
+    <div id="discoverSections" class="discover-sections">
+      <div class="skeleton-row"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>실타래</span><i></i><span>공공 아카이브(Internet Archive) 토렌트 탐색 프로토타입</span><i></i><span>내 파일은 이 브라우저를 떠나지 않습니다</span>
+  </footer>
+</main>
+
+<!-- ============ RESULTS ============ -->
+<main id="view-results" class="view" hidden>
+  <div class="results-top">
+    <form id="resultSearch" class="search-pill slim" role="search">
+      <svg class="search-ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+      <input id="resultQuery" type="search" autocomplete="off" aria-label="검색어">
+      <span class="pill-edge" aria-hidden="true"></span>
+    </form>
+    <div class="filter-row" role="tablist" aria-label="자료 유형">
+      <button type="button" data-type="all" class="active">전체</button>
+      <button type="button" data-type="movies">영화</button>
+      <button type="button" data-type="software">소프트웨어</button>
+      <button type="button" data-type="texts">책·문서</button>
+      <button type="button" data-type="audio">오디오</button>
+      <button type="button" data-type="image">이미지</button>
+      <label class="sort-wrap">정렬
+        <select id="sortSelect" aria-label="정렬">
+          <option value="relevance">관련도순</option>
+          <option value="downloads">다운로드순</option>
+          <option value="date">최신순</option>
+          <option value="title">제목순</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <p class="result-meta" id="resultMeta">선을 따라 탐색 중…</p>
+  <div id="resultList" class="result-list"></div>
+  <div id="resultEmpty" class="empty" hidden>
+    <svg viewBox="0 0 220 60" fill="none" aria-hidden="true"><path class="draw-slow" d="M4 44 C 60 8, 110 52, 160 26 S 210 20, 216 30"/><circle cx="216" cy="30" r="3"/></svg>
+    <h3>이 선 끝에 닿는 자료가 없습니다</h3>
+    <p>검색어를 짧게 바꾸거나 다른 유형으로 다시 이어보세요.</p>
+  </div>
+</main>
+
+<!-- ============ ARCHIVE ============ -->
+<main id="view-archive" class="view narrow" hidden>
+  <p class="eyebrow"><span class="line-dot"></span> 내 아카이브</p>
+  <h2 class="page-title">이미 가지고 있는 것들</h2>
+  <p class="page-lead">폴더를 한 번 선택해두면, 검색 결과에 “이미 있음” 표시가 붙습니다.<br>파일 이름만 이 브라우저에 저장되고, 파일 자체는 읽지 않습니다.</p>
+
+  <label class="dropzone" id="dropzone">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/></svg>
+    <strong>폴더 선택 또는 여기에 끌어다 놓기</strong>
+    <span>영화·컬렉션 폴더를 통째로 골라도 됩니다</span>
+    <input id="folderInput" type="file" webkitdirectory multiple hidden>
+  </label>
+
+  <div class="stat-line" id="archiveStats"></div>
+  <div class="archive-tools" id="archiveTools" hidden>
+    <input id="archiveFilter" type="search" placeholder="아카이브 안에서 찾기" aria-label="아카이브 검색">
+    <button class="btn btn-ghost" id="archiveClear" type="button">기록 지우기</button>
+  </div>
+  <ul class="archive-list" id="archiveList"></ul>
+  <p class="empty-note" id="archiveEmpty">아직 등록된 파일이 없습니다. 위에서 폴더를 선택하면 이곳에 선처럼 정리됩니다.</p>
+</main>
+
+<!-- ============ QUEUE ============ -->
+<main id="view-queue" class="view narrow" hidden>
+  <p class="eyebrow"><span class="line-dot"></span> 대기열 · qBittorrent</p>
+  <h2 class="page-title">받기 전에, 한 번 더</h2>
+  <p class="page-lead">qBittorrent 웹 UI에 연결해두면 상세 화면에서 바로 전송할 수 있습니다.<br>설정(비밀번호 포함)은 이 브라우저에만 저장됩니다.</p>
+
+  <form id="qbitForm" class="panel">
+    <label>호스트 <input id="qbHost" value="127.0.0.1"></label>
+    <label>포트 <input id="qbPort" type="number" value="8080"></label>
+    <label>사용자 이름 <input id="qbUser" autocomplete="username"></label>
+    <label>비밀번호 <input id="qbPass" type="password" autocomplete="current-password"></label>
+    <div class="panel-actions">
+      <button class="btn btn-line" type="submit">연결 테스트</button>
+      <span id="qbitStatus" class="status-text">qBittorrent → 설정 → Web UI를 켜주세요</span>
+    </div>
+  </form>
+
+  <section class="magnet-strip in-queue" aria-label="magnet 검사">
+    <div class="magnet-head">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="5" r="2.4"/><path d="M7 17 C 11 13, 13 11, 17 7"/></svg>
+      <div>
+        <strong>magnet 링크 검사</strong>
+        <p>받기 전에 이름과 트래커부터 확인합니다.</p>
+      </div>
+    </div>
+    <form id="magnetForm" class="magnet-row">
+      <input id="magnetInput" type="url" placeholder="magnet:?xt=urn:btih:..." aria-label="magnet 링크">
+      <button class="btn btn-line" type="submit">검사하기</button>
+    </form>
+    <div id="magnetResult" class="magnet-result" hidden></div>
+  </section>
+
+  <h3 class="sub-title">내 대기열</h3>
+  <ul class="queue-list" id="queueList"></ul>
+  <p class="empty-note" id="queueEmpty">아직 대기열이 비어 있습니다. 상세 화면에서 “대기열에 담기”를 눌러보세요.</p>
+</main>
+
+<!-- ============ DETAIL DRAWER ============ -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="자료 상세" hidden>
+  <button class="drawer-close" id="drawerClose" type="button" aria-label="닫기">×</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
